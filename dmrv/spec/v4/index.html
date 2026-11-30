@@ -1490,7 +1490,7 @@ Possible extra rowspan handling
 </style>
   <meta content="Bikeshed version a035d7dc6, updated Fri Nov 20 03:13:55 2026 +0000" name="generator">
   <link href="https://interworkalliance.github.io/TokenTaxonomyFramework/dmrv/spec/v4/index.html" rel="canonical">
-  <meta content="2823ce1d9d917a88eba2fa1e48ddcd12078460db" name="revision">
+  <meta content="2d160cf5e4b91d30471cf4b3e141fb103d0d3514" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>/* Boilerplate: style-autolinks */
 .css.css, .property.property, .descriptor.descriptor {
@@ -2391,7 +2391,7 @@ pre[highlight], pre.highlight {
         <li><a href="#dt-data-file-properties"><span class="secno">4.42.1</span> <span class="content">Properties</span></a>
        </ol>
       <li>
-       <a href="#dt-claim-group"><span class="secno">4.43</span> <span class="content">Data Type: ClaimGroup</span></a>
+       <a href="#dt-claim-group"><span class="secno">4.43</span> <span class="content">Data Type: <span>ClaimGroup</span></span></a>
        <ol class="toc">
         <li><a href="#dt-claim-group-properties"><span class="secno">4.43.1</span> <span class="content">Properties</span></a>
         <li><a href="#dt-claim-group-rules"><span class="secno">4.43.2</span> <span class="content">Claim Group rules</span></a>
@@ -4465,6 +4465,7 @@ properties grouped together that can be used or composed into other property-set
             
        <td>Also a part of the unique identifier for the Formula Template, it is the Id for the Extension Set Module it belongs to.
           
+      <tr>
        <td>name : <a data-link-type="dfn" href="#string" id="ref-for-string⑤②">String</a>
             
        <td>String
@@ -5786,7 +5787,7 @@ thereby preventing any direct assignment of values to the Variable outside of th
           
        <td>M
           
-       <td>A collection of project modules that are used in the verification process. See <a href="#dt-project-module">§ 4.31 Data Type: ProjectModule</a> for details.
+       <td>A collection of project modules that are used in the verification process, if there is more than one project module, <a data-link-type="dfn" href="#claimgroup" id="ref-for-claimgroup">ClaimGroup</a>s are used to group claims by module. See <a href="#dt-project-module">§ 4.31 Data Type: ProjectModule</a> for details.
         
       <tr>
        <td><dfn class="dfn-paneled" data-dfn-for="OriginationProcessAgreement" data-dfn-type="element-attr" data-export id="element-attrdef-originationprocessagreement-signatories"><code>signatories</code></dfn> : <a data-link-type="dfn" href="#signatory" id="ref-for-signatory">Signatory</a>
@@ -6907,7 +6908,7 @@ configured to control the processing of the ImpactClaim.</p>
     </table>
     <figcaption>Properties of data type File</figcaption>
    </figure>
-   <h3 class="heading settled" data-level="4.43" id="dt-claim-group"><span class="secno">4.43. </span><span class="content">Data Type: ClaimGroup</span><a class="self-link" href="#dt-claim-group"></a></h3>
+   <h3 class="heading settled" data-level="4.43" id="dt-claim-group"><span class="secno">4.43. </span><span class="content">Data Type: <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="claimgroup">ClaimGroup</dfn></span><a class="self-link" href="#dt-claim-group"></a></h3>
    <p>An ClaimGroup is a group of Impact and Processed Claim pairs that are grouped together in order to combine claims from multiple projects (AIM), potentially from different organizations, into a single claim for processing.</p>
    <h4 class="heading settled" data-level="4.43.1" id="dt-claim-group-properties"><span class="secno">4.43.1. </span><span class="content">Properties</span><a class="self-link" href="#dt-claim-group-properties"></a></h4>
    <figure id="claim-group-properties-table">
@@ -14760,6 +14761,7 @@ This is a draft of the next version of the spec.
    <li><a href="#dom-claimstatus-claim_completed">CLAIM_COMPLETED</a><span>, in § 4.92</span>
    <li><a href="#dom-claimstatus-claim_draft">CLAIM_DRAFT</a><span>, in § 4.92</span>
    <li><a href="#dom-extensioncontext-claim_group">CLAIM_GROUP</a><span>, in § 4.89</span>
+   <li><a href="#claimgroup">ClaimGroup</a><span>, in § 4.43</span>
    <li><a href="#dom-claimgroupstatus-claim_group_credit_issued">CLAIM_GROUP_CREDIT_ISSUED</a><span>, in § 4.94</span>
    <li><a href="#dom-claimgroupstatus-claim_group_credit_requested">CLAIM_GROUP_CREDIT_REQUESTED</a><span>, in § 4.94</span>
    <li><a href="#dom-claimgroupstatus-claim_group_credit_request_rejected">CLAIM_GROUP_CREDIT_REQUEST_REJECTED</a><span>, in § 4.94</span>
@@ -15598,6 +15600,7 @@ let dfnPanelData = {
 "checkpointresult": {"dfnID":"checkpointresult","dfnText":"CheckpointResult","external":false,"refSections":[{"refs":[{"id":"ref-for-checkpointresult"}],"title":"4.22. Data Type: Variable"},{"refs":[{"id":"ref-for-checkpointresult\u2460"}],"title":"4.44.2. Properties"}],"url":"#checkpointresult"},
 "checkpointresultvariable": {"dfnID":"checkpointresultvariable","dfnText":"CheckpointResultVariable","external":false,"refSections":[{"refs":[{"id":"ref-for-checkpointresultvariable"}],"title":"4.45.1. Properties"}],"url":"#checkpointresultvariable"},
 "checkpointtemplate": {"dfnID":"checkpointtemplate","dfnText":"CheckpointTemplate","external":false,"refSections":[{"refs":[{"id":"ref-for-checkpointtemplate"}],"title":"4.39. Data Type: Checkpoint"}],"url":"#checkpointtemplate"},
+"claimgroup": {"dfnID":"claimgroup","dfnText":"ClaimGroup","external":false,"refSections":[{"refs":[{"id":"ref-for-claimgroup"}],"title":"4.30.1. Properties"}],"url":"#claimgroup"},
 "claimsource": {"dfnID":"claimsource","dfnText":"ClaimSource","external":false,"refSections":[{"refs":[{"id":"ref-for-claimsource"}],"title":"4.19. Data Type: MasterVariableTemplate"},{"refs":[{"id":"ref-for-claimsource\u2460"}],"title":"4.20. Data Type: VariableTemplate"},{"refs":[{"id":"ref-for-claimsource\u2461"}],"title":"4.28.2. Properties"}],"url":"#claimsource"},
 "claimsourcevariabletemplate": {"dfnID":"claimsourcevariabletemplate","dfnText":"ClaimSourceVariableTemplate","external":false,"refSections":[{"refs":[{"id":"ref-for-claimsourcevariabletemplate"}],"title":"4.36.1. Properties"}],"url":"#claimsourcevariabletemplate"},
 "climatelabel": {"dfnID":"climatelabel","dfnText":"ClimateLabel","external":false,"refSections":[{"refs":[{"id":"ref-for-climatelabel"}],"title":"4.50.2. Properties"},{"refs":[{"id":"ref-for-climatelabel\u2460"}],"title":"4.64.2. Properties"}],"url":"#climatelabel"},
@@ -17101,6 +17104,7 @@ let refsData = {
 "#checkpointresult": {"displayText":"checkpointresult","export":true,"for_":[],"level":"1","normative":true,"shortname":"dmrv data-schema v4.0","spec":"dmrv data-schema v4.0-1","status":"local","text":"checkpointresult","type":"dfn","url":"#checkpointresult"},
 "#checkpointresultvariable": {"displayText":"checkpointresultvariable","export":true,"for_":[],"level":"1","normative":true,"shortname":"dmrv data-schema v4.0","spec":"dmrv data-schema v4.0-1","status":"local","text":"checkpointresultvariable","type":"dfn","url":"#checkpointresultvariable"},
 "#checkpointtemplate": {"displayText":"checkpointtemplate","export":true,"for_":[],"level":"1","normative":true,"shortname":"dmrv data-schema v4.0","spec":"dmrv data-schema v4.0-1","status":"local","text":"checkpointtemplate","type":"dfn","url":"#checkpointtemplate"},
+"#claimgroup": {"displayText":"claimgroup","export":true,"for_":[],"level":"1","normative":true,"shortname":"dmrv data-schema v4.0","spec":"dmrv data-schema v4.0-1","status":"local","text":"claimgroup","type":"dfn","url":"#claimgroup"},
 "#claimsource": {"displayText":"claimsource","export":true,"for_":[],"level":"1","normative":true,"shortname":"dmrv data-schema v4.0","spec":"dmrv data-schema v4.0-1","status":"local","text":"claimsource","type":"dfn","url":"#claimsource"},
 "#claimsourcevariabletemplate": {"displayText":"claimsourcevariabletemplate","export":true,"for_":[],"level":"1","normative":true,"shortname":"dmrv data-schema v4.0","spec":"dmrv data-schema v4.0-1","status":"local","text":"claimsourcevariabletemplate","type":"dfn","url":"#claimsourcevariabletemplate"},
 "#climatelabel": {"displayText":"climatelabel","export":true,"for_":[],"level":"1","normative":true,"shortname":"dmrv data-schema v4.0","spec":"dmrv data-schema v4.0-1","status":"local","text":"climatelabel","type":"dfn","url":"#climatelabel"},
