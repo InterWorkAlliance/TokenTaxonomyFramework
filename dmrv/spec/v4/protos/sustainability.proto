@@ -1,0 +1,641 @@
+syntax = "proto3";
+
+package iwa.ttf.token.sustainability;
+import "common.proto";
+import "dmrv.proto";
+import "google/protobuf/any.proto";
+option csharp_namespace = "IWA.TTF.Token.Sustainability";
+option java_package = "org.iwa.ttf.token.sustainability";
+option java_multiple_files = true;
+
+//the identity of the organization operating one or more AIM projects
+message AccountableImpactOrganization{
+    string id = 1; //unique id for the organization
+    string name = 2; //name of the organization
+    string description = 3; //description of the organization
+    repeated common.Address addresses = 4; //list of addresses associated with the organization
+    repeated string owners = 5; //list of owners of the organization
+    common.VerifiedLink information_link = 8; //Link to information about the organization
+    repeated common.VerifiedLink media_links = 9; //Links to media that can be used for promotional materials about the organization
+    repeated common.Attestation attestations = 10; //a collection of Attestation workflow steps for a project
+    repeated ActivityImpactModule activity_impact_modules = 11; //list of activity impact modules
+    repeated dmrv.EntityExtension extensions = 12; //list of MRV extensions for the organization
+    AccountableImpactOrganizationStatus status = 13; //status of the organization
+    string first_year_issuance = 14; //first year of issuance for the organization's projects, historical if established
+    common.ProjectScale project_scale = 15; //size of the organization's projects, small, medium, large
+    common.Country country = 16; //country of the organization
+}
+
+enum AccountableImpactOrganizationStatus{
+    AIO_CREATED = 0; //the organization has been created
+    AIO_ACTIVE = 1; //the organization is active
+}
+
+//the approval status shared by Origination Process Agreements and Activity Impact Modules
+enum ApprovalStatus{
+    APPROVAL_DRAFT = 0; //being prepared by its owner
+    APPROVAL_SUBMITTED = 1; //submitted for approval
+    APPROVAL_APPROVED = 2; //approved by all required parties
+    APPROVAL_REJECTED = 3; //rejected
+    APPROVAL_RETURNED_FOR_EDITS = 4; //returned to the owner for edits
+    APPROVAL_RESUBMITTED = 5; //resubmitted after edits
+}
+
+//Can represent a single Project or a Module of a Project, if a project contains multiple AIMs, these can be correlated by the correlating_project_id.
+message ActivityImpactModule {
+    string id = 1; //unique identifier for the activity impact project or module
+    string aio_id = 2; //identifier for the parent organization
+    string name = 3; //descriptive name for the project
+    common.ClassificationCategory classification_category = 4; //classification category for the project
+    common.Method classification_method = 5; //classification method for the project
+    common.CoBenefit benefit_category = 6; //ecological benefit category for the project
+    common.ProjectScope project_scope = 7; //scope of the project
+    common.ProjectType project_type = 8; //type of the project
+    common.ProjectScale project_scale = 9; //size of the project, small, medium, large
+    common.Country country = 10; //Alpha 3 ISO 3166 international standard country code https://www.iban.com/country-codes
+    common.Region region = 11; //region of the organization
+    string arb_id = 12; //if the credit is registered for the California Air Resources Board, this is the ARB ID assigned to the project.
+    common.GeographicLocation geographic_location = 13; //geographic location of the project
+    string first_year_issuance = 14; //first year of issuance, historical if an established project
+    string registry_project_id = 15; //OPTIONAL Registry ID if different from the project id. Most registries do not have a one to many EP to AIM and assign unique identifiers to projects.
+    repeated string developers = 16; //list of developers of the project
+    repeated string sponsors = 17; //list of sponsors of the project, i.e., financial backers
+    repeated ClaimSource claim_sources = 18; //a list of claim sources that can be used for claims from this activity impact module.
+    repeated ImpactClaim impact_claims  = 19; //list of ecological claims for the project
+    repeated dmrv.EntityExtension extensions = 20; //list of MRV extensions for the module
+    repeated common.Attestation attestations = 21; //a collection of Attestation workflow steps for a project
+    repeated dmrv.Variable fixed_variables = 22; //a list of fixed variables that are associated with the project, i.e., emission factors, etc.
+    AccountableImpactOrganization accountable_impact_organization = 23; //optional, for object navigation, the parent accountable impact organization
+    ApprovalStatus status = 24; //approval status of the module
+    string overlaps_checked_on = 25; //when the module was last checked for overlap with other modules, yyyy-mm-dd
+    string overlaps_checked_by = 26; //the id of the party that checked the module for overlaps
+    string overlaps_tolerance = 27; //the overlap tolerance, in overlaps_tolerance_unit, that the module is allowed before it is flagged. Use a string or decimal.
+    string overlaps_tolerance_unit = 28; //the unit of the overlap tolerance, i.e., percent or area
+}
+
+//A ClaimGroup is a group of Impact and Processed Claim pairs that are grouped together in order to combine claims from multiple projects (AIM), potentially from different organizations, into a single claim for processing.
+message ClaimGroup
+{
+    string id = 1; //unique id for the group
+    string opa_id = 2; //the id of the Origination Process Agreement that the claim group is associated with.
+    string name = 3; //the name of the group
+    string description = 4; //a description of the group
+    repeated dmrv.EntityExtension extensions = 5; //a list of MRV extensions that are associated with the group
+    repeated ImpactClaim impact_claims = 6; //for model navigation, the collection of child impact claims
+    repeated ProcessedClaim processed_claims = 7; //for model navigation, the collection of child processed claims
+    ClaimGroupStatus status = 8; //status of the group, new groups start as CLAIM_GROUP_DRAFT
+    OriginationProcessAgreement.MrvRequirements.ClaimPeriod claim_period = 9; //the single claim period of the group, every impact claim in the group MUST fall within it
+    string period_start_date = 10; //start of the group's claim period, yyyy-mm-dd
+    string period_end_date = 11; //end of the group's claim period, yyyy-mm-dd
+    string quantity = 12; //the net quantity of the credit to issue across all project modules in the group, determined by the VVB of the OPA's primary project module. Use a string or decimal.
+    google.protobuf.Any proposed_asset = 13; //the asset, e.g. a CRU, that the VVB of the primary project module proposes to mint for the group
+    google.protobuf.Any proposed_environmental_attribute = 14; //alternatively to proposed_asset, the environmental attribute (EAC or LCIEA) proposed to mint for the group. Only one of the two may be set.
+}
+
+//A ClaimSource is a source of claim data that is registered with an AIM.  The claim source can be a sensor device, an application running on a device, or a reference source like a satellite or remote sensing data.
+message ClaimSource
+{
+    string id = 1; //each claim source is issued an id unique to the claim it is sourcing.  This is independent of the identifiers the device may have.
+    string aim_id = 2; //the id of the activity impact module that the claim source is associated with.
+    string name = 3; //the name of the device.
+    string description = 4; //a description of the device, like the location, etc.
+    common.GeographicLocation location = 5; //the location of the device, using GNSS with Decimal Degrees.
+    enum ClaimSourceType
+    {
+        SENSOR_DEVICE = 0; //IoT, meter, etc.
+        USER_APPLICATION = 1; //An application running on a device, iPad, etc. that uses the device's sensors like GPS, date/time and user authentication as evidence of source claim data.
+        REFERENCE = 2; //Factor Library, Satellite, Remote Sensing, Analytical Models, etc.
+        DOCUMENT = 3; //A document that is used as a reference source.
+        CALCULATED = 4; //A calculated source, derived from other data.
+        OTHER = 5; //Other source type.
+    }
+    ClaimSourceType source_type = 6; //the type of source that is providing the claim data.
+    common.UnitOfMeasure unit_of_measure = 7; //the unit of measure for the claim data.
+    common.ReportingFrequency reporting_frequency = 8; //the frequency that the claim source reports data.
+    string source_identifier = 9; //this can be a unique identifier for a device, a serial number, public key, or for a application/user can be the appId and UserId, for reference data it can be the URI for the reference source.
+    repeated dmrv.EntityExtension extensions = 10; //an optional list of MRV extensions that can be used for source configuration or other metadata.
+    repeated dmrv.VariableTemplate variable_templates = 11; //a list of MRV variables that are associated with the claim source.
+    string authenticated_claim_source_account_id = 12; //the id of the authenticated account the claim source submits data as, used to verify that submitted data comes from the registered source.
+}
+
+message ImpactClaimTemplate{
+    string id = 1; //unique id for the impact claim template
+    string aim_id = 2; //the id of the ActivityImpactModule that the template is associated with
+    string name = 3; //the name of the impact claim template
+    string description = 4; //a description of the impact claim template
+    repeated dmrv.MasterFormulaTemplate formula_templates = 5; //a list of MRV formula templates that are associated with the impact claim template. Use the Master Formula Template because it has a fixed identifier, the implementation will find the corresponding template based on this identifier.
+}
+
+message ImpactClaim
+{
+    string id = 1; //unique id for the claim, the processed claim should have the same id. If the implementation uses a different id for the processed claim, the processed claim id should be recorded in the claim.
+    string aim_id = 2; //the id of the AIM that the claim is associated with
+    string name = 3;
+    string description = 4;
+    string processed_claim_id = 5; //will be null if the implementation allows for the Id to be the same as the Impact Claim, once processing starts and the processed claim is created, this is the id of the processed claim paired with this claim.
+    string claim_group_id = 6; //the id of the ClaimGroup that the claim is associated with, will be null if not part of a group.
+    string start_date = 7; //the start date of the claim, yyyy-mm-dd
+    string end_date = 8; //the end date of the claim, yyyy-mm-dd
+    common.UnitOfMeasure unit_of_measure = 9; //unit of measure for the quantity
+    string quantity = 10; //the estimated cumulative benefits summing the Environmental Factor (EF) before and after difference for the entire claim. I.e. 5 for a carbon claim would be 5 tCO2e. Use a string or decimal.
+    repeated common.CoBenefit co_benefits = 11; //a list of co-benefits associated with the claim.  Co-benefits are benefits that are not directly related to the environmental factor, but are related to the activity that is being claimed.  I.e. a carbon claim may have a co-benefit of Quality Education.
+    repeated dmrv.Formula formulas = 12; //a list of MRV formulas that are associated with the claim.
+    repeated Checkpoint checkpoints = 13; //a list of checkpoints that are associated with the claim.
+    repeated dmrv.EntityExtension extensions = 14; //a list of MRV extensions that are associated with the claim.
+    ActivityImpactModule activity_impact_module = 15; //optional, for object navigation, the parent activity impact module
+    ClaimStatus status = 16; //status of the impact claim
+    string verifier_id = 17; //the id of the verifier (VVB) assigned to verify the claim
+    string overlaps_checked_on = 18; //when the claim was last checked for overlap with credits already issued, yyyy-mm-dd
+    string overlaps_checked_by = 19; //the id of the party that checked the claim for overlaps
+    string opa_id = 20; //the id of the Origination Process Agreement that the claim is made under
+    string impact_claim_template_id = 21; //the id of the ImpactClaimTemplate used to create the claim, if any
+}
+
+message CheckpointTemplate{
+    string id = 1; //unique id for the checkpoint template
+    string aim_id = 2; //the id of the ActivityImpactModule that the checkpoint template is associated with
+    string name = 3; //the name of the checkpoint template
+    string description = 4; //a description of the checkpoint template
+    CheckpointCadence cadence = 5; //the cadence of the checkpoint, i.e., how frequently the checkpoint occurs within the claim period.
+    message ClaimSourceVariableTemplate{
+        string claim_source_id = 1; //unique id for the claim source
+        string variable_template_id = 2; //the id of the claim source variable template
+        string variable_template_version = 3; //the version of the claim source variable template
+        string extension_set_module_id = 4; //the identifier for the extension set module associated with the claim source variable template. See [[#dt-id]] for details.
+        string source_identifier = 5; //the source identifier for the claim source variable template, which can be a project specific internal identifier that provides easy mapping to a claim source.
+    }
+    repeated ClaimSourceVariableTemplate claim_source_variable_templates = 6; //a list of claim source variable templates that are associated with the checkpoint template.
+}
+
+enum CheckpointCadence {
+    HOURLY = 0;
+    DAILY = 1;
+    WEEKLY = 2;
+    MONTHLY = 3;
+    QUARTERLY = 4;
+    ANNUALLY = 5;
+    NOT_SPECIFIED = 6;
+}
+
+message Checkpoint
+{
+    string id = 1; //unique id for the checkpoint
+    string claim_id = 2; //the id of the claim that the checkpoint is associated with.
+    string name = 3;
+    string description = 4;
+    string ef_before = 5; //environmental factor before activity - i.e., total emissions = 3 tCO2e
+    string ef_after = 6; //environmental factor after activity - i.e., total emissions = 2 tCO2e (for a 1 tonne reduction.)
+    common.DateRange checkpoint_date_range = 7; //the date range that the checkpoint covers within the claim period.
+    repeated dmrv.EntityExtension extensions = 8; //list of MRV extensions for the checkpoint
+    repeated dmrv.Variable variables = 9; //list of MRV variables that are associated with the checkpoint
+    repeated DataFile data_files = 10; //list of files that are associated with the checkpoint
+    repeated DataPackage data_packages = 11; //the manifest from the Data Package is a 'table of contents' of evidence files and the sources.
+    CheckpointStatus status = 12; //status of the checkpoint, always equal to the status of its fraternal twin CheckpointResult
+    CheckpointCadence cadence = 13; //the cadence of the checkpoint, copied from the CheckpointTemplate when one is used
+    string checkpoint_template_id = 14; //the id of the CheckpointTemplate used to create the checkpoint, if any
+    common.VerifiedLink verified_link = 15; //link to the verified evidence for the checkpoint
+}
+
+//Processed Claim token schema - not a part of certification
+message ProcessedClaim
+{
+    string id = 1; //the id for the processed claim
+    string opa_id = 2; //Id for the Origination Process Agreement
+    string impact_claim_id = 3; //the ID for the Ecological Claim being processed, will be null or missing if the implementation allows for the Id to be the same as the Impact Claim Id.
+    string claim_group_id = 4; //the id of the ProcessedClaimGroup that the claim is associated with, will be null if not part of a group.
+    string credit_id = 5; //when a credit is issued, the processed claim will be retired and the credit id issued will be recorded.
+    common.UnitOfMeasure unit_of_measure = 6; //unit of measure for the quantity
+    string quantity = 7; //the estimated cumulative benefits summing the Environmental Factor (EF) before and after difference for the entire claim. I.e. 5 for a carbon claim would be 5 tCO2e. Use a string or decimal
+    repeated common.CoBenefit co_benefits = 8; //list of co-benefits for the claim
+    repeated dmrv.EntityExtension extensions = 9; //a list of MRV extensions that are associated with the claim.
+    repeated dmrv.Formula formulas = 10; //a list of MRV formulas that are associated with the claim.
+    //basically the same data structure as the checkpoint with different field names, so can reuse the Ecological Checkpoint property set.
+    repeated CheckpointResult checkpoint_results = 11; //summary and verified links for the the claim's checkpoint verification results.
+    google.protobuf.Any issuance_request = 12; //Since a processed claim is generic, it can contain a proposed asset type with values to the issuing registry to use as a consideration.  For example, this field could contain as the proposed asset a CRU Token with the values that the verifier proposes after verification.  This allows the processed claim to be used as the source for any type of asset or credit.
+    OriginationProcessAgreement origination_process_agreement = 13; //optional, for object navigation - the Origination Process Agreement used to verify the claim
+    ImpactClaim impact_claim = 14; //optional, for object navigation - the ecological claim being processed
+    google.protobuf.Any asset = 15; //optional, for object navigation, the asset that is issued for the processed claim.
+    string owner_id = 16; //the id of the organization that owns the processed claim, i.e., the verifier
+    ProcessedClaimStatus status = 17; //status of the processed claim
+}
+
+enum CheckpointStatus{
+    CHECKPOINT_PENDING = 0; //verification hasn't begun, or the checkpoint is awaiting a deferment assignment
+    CHECKPOINT_IN_PROGRESS = 1; //verification has started
+    CHECKPOINT_DEFERRED = 2; //the checkpoint pair has been deferred to a future impact claim; see CheckpointDeferment
+    CHECKPOINT_EXCEPTION_PROCESS = 3; //an exception has been found and is being resolved with the Supplier via Messaging
+    CHECKPOINT_VERIFIED = 4; //verification was complete
+    CHECKPOINT_REJECTED = 5; //verification was rejected
+    CHECKPOINT_NOT_ASSESSED = 6; //the checkpoint has not been assessed
+}
+
+enum CheckpointResultVariableStatus{
+    VARIABLE_PENDING = 0; //verification hasn't begun
+    VARIABLE_IN_PROGRESS = 1; //verification has started
+    VARIABLE_EXCEPTION_PROCESS = 2; //an exception has been found and is being resolved with the Supplier via Messaging
+    VARIABLE_VERIFIED = 3; //verification was complete
+    VARIABLE_REJECTED = 4; //verification was rejected
+    VARIABLE_NOT_ASSESSED = 5; //the checkpoint result variable has not been assessed
+}
+
+enum ClaimStatus{
+    CLAIM_DRAFT = 0; //the impact claim is being prepared by the supplier
+    CLAIM_VERIFICATION_IN_PROGRESS = 1; //the verifier has started verification
+    CLAIM_VERIFICATION_RESUMED = 2; //verification has resumed, for example after a return for edits
+    CLAIM_VERIFIED = 3; //the impact claim has been verified
+    CLAIM_REJECTED = 4; //the impact claim was rejected
+    CLAIM_RETURNED_FOR_EDITS = 5; //the verifier returned the impact claim to the supplier for edits
+    CLAIM_RESUBMITTED = 6; //the supplier resubmitted the impact claim after edits
+    CLAIM_COMPLETED = 7; //credits have been issued for the impact claim
+    CLAIM_ABANDONED = 8; //the impact claim was abandoned, a terminal status
+}
+
+enum ProcessedClaimStatus{
+    PROCESSED_CLAIM_DRAFT = 0; //the processed claim is being prepared by the verifier
+    PROCESSED_CLAIM_CREDIT_REQUESTED = 1; //a credit has been requested for the processed claim
+    PROCESSED_CLAIM_CREDIT_ISSUED = 2; //the credit has been issued
+    PROCESSED_CLAIM_CREDIT_REQUEST_REJECTED = 3; //the credit request was rejected
+    PROCESSED_CLAIM_CREDIT_REQUEST_RETURNED_FOR_EDITS = 4; //the credit request was returned for edits
+    PROCESSED_CLAIM_CREDIT_REQUEST_WITHDRAWN = 5; //the credit request was withdrawn
+    PROCESSED_CLAIM_CREDIT_REQUEST_RESUBMITTED = 6; //the credit request was resubmitted after edits
+}
+
+enum ClaimGroupStatus{
+    CLAIM_GROUP_DRAFT = 0; //the claim group is being prepared
+    CLAIM_GROUP_CREDIT_REQUESTED = 1; //a credit has been requested for the claim group
+    CLAIM_GROUP_CREDIT_ISSUED = 2; //the credit has been issued
+    CLAIM_GROUP_CREDIT_REQUEST_REJECTED = 3; //the credit request was rejected
+    CLAIM_GROUP_CREDIT_REQUEST_RETURNED_FOR_EDITS = 4; //the credit request was returned for edits
+    CLAIM_GROUP_CREDIT_REQUEST_WITHDRAWN = 5; //the credit request was withdrawn
+    CLAIM_GROUP_CREDIT_REQUEST_RESUBMITTED = 6; //the credit request was resubmitted after edits
+}
+
+enum DefermentStatus{
+    DEFERMENT_PENDING = 0; //the deferred checkpoint pair is waiting to be assigned to a future impact claim
+    DEFERMENT_ASSIGNED = 1; //the deferred checkpoint pair has been assigned to an impact claim
+    DEFERMENT_ABANDONED = 2; //the deferment was abandoned and can not be assigned
+    DEFERMENT_REVERTED = 3; //the deferment was reverted to the original impact claim
+}
+
+message CheckpointDeferment{
+    string id = 1; //unique id for the deferment
+    string checkpoint_id = 2; //the deferred checkpoint
+    string aim_id = 3; //the ActivityImpactModule of the original impact claim
+    string origination_process_agreement_id = 4; //the OPA that the deferment, and any impact claim it is assigned to, belongs to
+    string original_impact_claim_id = 5; //the impact claim the checkpoint was deferred from
+    string original_processed_claim_id = 6; //the processed claim the checkpoint result was deferred from
+    bool defer_to_next_period = 7; //if true, the deferment is assigned to the next claim period's impact claim when it is created
+    DefermentStatus status = 8; //status of the deferment
+    string new_impact_claim_id = 9; //the impact claim the deferment was assigned to
+    string new_processed_claim_id = 10; //the processed claim the deferment was assigned to
+    string assigned_on = 11; //when the deferment was assigned, yyyy-mm-dd
+    string assigned_by = 12; //who assigned the deferment
+    string abandoned_on = 13; //when the deferment was abandoned, yyyy-mm-dd
+    string abandoned_by = 14; //who abandoned the deferment
+    string reverted_on = 15; //when the deferment was reverted, yyyy-mm-dd
+    string reverted_by = 16; //who reverted the deferment
+    string comment = 17; //a comment about the deferment
+}
+
+message CheckpointResult{
+    string id = 1; //the id for the processed checkpoint
+    string checkpoint_id = 2; //The unique identifier for the corresponding ImpactClaimCheckpoint being processed.
+    string ef_before = 3; //verified environmental factor before project activities
+    string ef_after = 4; //verified environmental factor after project activities
+    CheckpointStatus status = 5; //status of the checkpoint result; always equal to the status of its fraternal twin Checkpoint
+    string Comment = 6; //comments from the verifier on the checkpoint result
+    repeated dmrv.EntityExtension extensions = 7; //a list of MRV extensions that are associated with the claim.
+    repeated CheckpointResultVariable variables = 8; //list of MRV variables that are associated with the checkpoint result
+    repeated DataPackage data_packages = 9; //the manifest from the Data Package is a 'table of contents' of evidence files and the sources.
+    string processed_claim_id = 10; //the id of the Processed Claim that the checkpoint result belongs to
+}
+
+message CheckpointResultVariable{
+    string id = 1; //the unique Id for the checkpoint result variable
+    string template_id = 2; //the Id of the template the checkpoint result variable is from
+    string checkpoint_result_id = 3; //the Id of the corresponding CheckpointResult
+    sustainability.CheckpointResultVariableStatus status = 4; //status of the checkpoint result variable
+    string comments = 5; //comments on the checkpoint result variable
+    dmrv.AnyData verified_data = 6; //the verified data for the checkpoint result variable
+    bool is_commercially_sensitive = 7; //if true, the verified data will be redacted outside of access from members of the OriginationProcessAgreement
+}
+
+// DataFile is file metadata for a file that is part of a DataPackage.  The DataFile is a file that is part of a DataPackage and is used to submit evidence data from registered claim sources in a claim checkpoint.
+message DataFile{
+    string name = 1; //name of the file
+    enum FileType
+    {
+        DATA_BINARY = 0; //binary data file
+        DATA_CSV = 1; //csv data file
+        DATA_JSON = 2; //json data file
+        DATA_XML = 3; //xml data file
+        DATA_PDF = 4; //pdf data file
+        DATA_AVRO = 5; //avro data file
+        DATA_OTHER = 6; //other data file
+    }
+    FileType type = 2; //type of the file
+    string description = 3; //description of the file
+    string claim_source_id = 4; //the claim source id, registered with the AIM, for the file
+    string claim_source_attestation = 5; //claim source attestation or signature for the file
+    repeated dmrv.EntityExtension extensions = 6; //dmrv extensions for the file
+}
+
+// Data Package, is a compression file/package, i.e., zip file, that contains a manifest.json file in the root that serves as a table of contents for the package. The DataPackage is a container that is used to submit 'evidence' data from registered claim sources in a claim checkpoint.
+message DataPackage{
+    message Manifest{
+        string id = 1; //unique identifier
+        string version = 2; //version of the DataPackage specification
+        string aio_id = 3; //id of the accountable impact organization
+        string aim_id = 4; //id of the activity impact module
+        string claim_id = 5; //id of the claim
+        string processed_claim_id = 6; //id of the processed claim
+        string project_developer_id = 7; //id of the project developer submitting the DataPackage
+        common.DatePoint created = 8; //date the DataPackage was created
+        repeated dmrv.EntityExtension extensions = 9; //list of MRV extensions
+        repeated dmrv.Formula formulas = 10; //list of MRV formulas that are reporting in the DataPackage
+        repeated DataFile data_files = 11; //list of files in the DataPackage
+    }
+    Manifest manifest = 1; //manifest of the DataPackage
+    common.VerifiedLink verified_link_to_data_package = 2; //a link to the data package that is associated with the checkpoint or checkpoint_result.
+}
+
+
+message Degradable{
+    int32 percentage = 1; //0 = no degradation possible, 100 = all sequestered should be expected to be released
+    int32 factor = 2; //25 = .25 per year if linear or exponential starts at 25% of durability years.
+    common.DegradationType degradation_type = 3; //does the sequestration degrade over time?
+}
+
+
+message Durability
+{
+    common.Storage storage_type = 1;
+    int32 years = 2; //The term in years of how long the CO2 will be removed from the atmosphere, compared with the risk of CO2 reversion to the atmosphere before that term elapses.
+    Degradable degradable = 3; //optional, if the sequestration is degradable, this is the percentage of the sequestration that is expected to be released over time.
+    common.ReversalRisk reversal_risk = 4; //risk of CO2 reversal before the durability term elapses
+}
+
+message Replacement{
+    string replaces_id = 1; //the id of the token being replaced
+    common.Date replacement_date = 2; //date of the replacement/adjustment
+    string notes = 3; //notes on why the replacement or adjustment is needed
+}
+
+//The Carbon Removal or Reduction Unit (CRU) token is a token that represents a claim of a carbon removal or reduction.  It is a generic token that can be used for any type of carbon removal or reduction claim.  It is not a part of the certification process, but is used to represent the claim of a carbon removal or reduction.
+message CRU
+{
+    string id = 1; //unique id for the token
+    string quantity = 2; //fractional to represent up to 8 decimal places, use a string or decimal for the quantity.
+    common.UnitOfMeasure unit_of_measure = 3; //unit of measure for the quantity
+    string owner_id = 4; //the unique id of the owner of the token
+    string listing_agent_id = 5; //AuthorizedId
+    string asset_id = 6; //typically the issuing registry's master id or serial number that resides on their registry system. Could be empty or the same as the token's id if not needed.
+    common.Date issuance_date = 7; //the date the token was issued.
+    string vintage = 8; //refers to the year that the emissions reduction or removal took place or will take place.
+    message CoreCarbonPrinciples{ 
+        common.GenerationType generation_type = 1; //typically generated or ex-ante
+        common.Standard verification_standard = 2; //the verification standard used to determine and issue a ecological benefit token. These can be a voluntary or compliance/regulatory standard.
+        common.MitigationActivity mitigation_activity = 3; //the mitigation activity that is used to generate the ecological benefit token.
+        Durability durability = 4; //this is the recommendation that replaces permanence for CCPs as it includes the risk profile and not simply a boolean.
+        Replacement replacement = 5; //set if this credit replaces a revoked or adjusted credit.
+        common.PACompliance paris_agreement_compliance = 6; //set if using PA specific attributes like corresponding adjustment
+        repeated common.CoBenefit quantified_sdg_impacts = 7; //the quantified impacts of the token.
+        repeated common.CoBenefit adaptation_co_benefits = 8; //the adaptation co-benefits of the token consistent with the host country’s priorities, consistent with the provisions under Article 7.1 of the Paris Agreement.
+        int32 durability_in_years = 9; //the number of years the carbon is expected to remain stored, in addition to the qualitative durability profile
+        string pa_letter_of_approval_id = 10; //the id of the Paris Agreement Letter of Approval, when corresponding adjustment applies
+    }
+    CoreCarbonPrinciples core_carbon_principles = 9; //these are aligned with the ICVCM Core Carbon Principles
+    repeated common.ClimateLabel climate_labels = 10; //climate labels are registry specific and are not part of the CCPs, but generally are name/value pairs to describe attributes that are specific to the registry or credit type.
+    common.CreditStatus status = 11; //the status of the token
+    message ReferencedCru{ //this is used to hold values for credits that reference a credit on another registry, there are likely to be more fields needed here so using a property-set instead of a single field.
+        string referenced_credit_id = 1; //the id of the referenced credit, this can be a serial number or a master id
+        common.VerifiedLink registry_link = 2; //link to the registry that issued the referenced credit
+        string metadata = 3; //metadata about the referenced credit, json serialized as a string
+    }
+    repeated ReferencedCru referenced_credits = 12; //this is used to hold values for credits that reference a credit on another registry, there are likely to be more fields needed here so using a property-set instead of a single field.
+    string applied_to_reporting_period_id = 13; //optional link to external reporting system for the reporting period that the credit was retired and applied to.
+    string processed_claim_id = 14; //link to the processed claim id
+    string issuer_id = 15; //the account that is the issuer, recorded at issue/mint.
+    ProcessedClaim processed_claim = 16; //optional, for object navigation - the processed claim that was used to issue the token.
+    string claim_group_id = 17; //set when the token was issued for a ClaimGroup, in which case the token is anchored to the group's earliest processed claim and its lineage covers every module of the group
+    string end_user_id = 18; //optional, the id of the end user that the credit was issued on behalf of
+    string end_user_details = 19; //optional, details of the end user
+    TokenLineageProof lineage_proof = 20; //the signed proof of the token's lineage
+}
+
+message REC
+{
+    string id = 1; //unique id for the token
+    enum REC_Type{
+        I_REC = 0; //International REC
+        US_REC = 1; //United States REC
+        US_S_REC = 2; //United States Solar REC
+        RECS = 3; //EU RECs
+    }
+    REC_Type rec_type = 2; //the type of REC
+    string valid_jurisdiction = 3; //optional jurisdiction where of the REC can be redeemed, i.e. US-Texas, multiples separated by a comma.
+    string quantity = 4; //fractional to represent up to 8 decimal places, use a string or decimal for the quantity, typically in MWh.
+    common.UnitOfMeasure unit_of_measure = 5; //unit of measure for the quantity
+    string owner_id = 6; //the unique id of the owner of the token
+    string listing_agent_id = 7; //AuthorizedId
+    repeated common.ClimateLabel climate_labels = 8; //climate labels are registry specific and are not part of the CCPs, but generally are name/value pairs to describe attributes that are specific to the registry or credit type.
+    common.CreditStatus status = 9; //the status of the token
+    message ReferencedRec{ //this is used to hold values for credits that reference a credit on another registry, there are likely to be more fields needed here so using a property-set instead of a single field.
+        string referenced_credit_id = 1; //the id of the referenced credit, this can be a serial number or a master id
+        common.VerifiedLink registry_link = 2; //link to the registry that issued the referenced credit
+        string metadata = 3; //metadata about the referenced credit, json serialized as a string
+    }
+    repeated ReferencedRec referenced_recs = 10; //this is used to hold values for credits that reference a credit on another registry, there are likely to be more fields needed here so using a property-set instead of a single field.
+    string applied_to_reporting_period_id = 11; //optional link to external reporting system for the reporting period that the credit was retired and applied to.
+    string processed_claim_id = 12; //link to the processed claim id
+    string issuer_id = 13; //the account that is the issuer, recorded at issue/mint.
+    ProcessedClaim processed_claim = 14; //optional, for object navigation - the processed claim that was used to issue the token
+    string claim_group_id = 15; //set when the token was issued for a ClaimGroup
+    string end_user_id = 16; //optional, the id of the end user that the credit was issued on behalf of
+    string end_user_details = 17; //optional, details of the end user
+    TokenLineageProof lineage_proof = 18; //the signed proof of the token's lineage
+}
+
+//An environmental attribute credit, EAC or LCIEA, issued for a processed claim or claim group.
+message EnvironmentalAttributeToken
+{
+    string id = 1; //unique id for the token
+    common.CreditType credit_type = 2; //CREDIT_TYPE_EAC or CREDIT_TYPE_LCIEA
+    string quantity = 3; //the quantity of the attribute, use a string or decimal
+    string quantity_unit = 4; //the unit of the quantity, i.e., MWh
+    string emission_rate = 5; //the emission rate of the attribute, use a string or decimal
+    string emission_rate_unit = 6; //the unit of the emission rate, i.e., kgCO2e/MWh
+    string scope_claim_type = 7; //the scope of the claim, i.e., location-based or market-based
+    string template_id = 8; //the id of the environmental attribute template that defines the rules for the attribute, if any
+    common.DateRange period = 9; //the period that the attribute was generated, optional
+    string generation_fuel_type = 10; //the fuel type of the generation, i.e., solar, wind
+    string ccs_storage_method = 11; //the carbon capture and storage method, if the attribute involves CCS
+    string owner_id = 12; //the unique id of the owner of the token
+    common.CreditStatus status = 13; //the status of the token
+    string processed_claim_id = 14; //link to the processed claim id
+    string claim_group_id = 15; //set when the token was issued for a ClaimGroup
+    string issuer_id = 16; //the account that is the issuer, recorded at issue/mint
+    TokenLineageProof lineage_proof = 17; //the signed proof of the token's lineage
+}
+
+//A signed, hashed proof of a token's lineage document: the full evidence hierarchy from the AIM through the processed claim, with a redacted version for sharing outside of the OPA.
+message TokenLineageProof
+{
+    string token_id = 1; //the id of the token
+    string opa_id = 2; //the Origination Process Agreement that the token was issued under
+    string lineage_hash = 3; //hash of the full lineage document
+    common.HashAlgorithm hash_algorithm = 4; //the algorithm used to produce lineage_hash
+    string lineage_document_url = 5; //where the full lineage document is stored
+    string signature = 6; //signature over lineage_hash
+    string redacted_lineage_hash = 7; //hash of the lineage document with commercially sensitive values redacted
+    common.HashAlgorithm redacted_hash_algorithm = 8; //the algorithm used to produce redacted_lineage_hash
+    string redacted_lineage_document_url = 9; //where the redacted lineage document is stored
+    string redacted_signature = 10; //signature over redacted_lineage_hash
+    string signing_key_id = 11; //the id of the key used to sign
+    string signed_on = 12; //when the proof was signed
+}
+
+//A third party, typically a listing agent or marketplace, holds an encumbrance on a token while it is listed or in a requested transaction.
+message TokenEncumbrance
+{
+    string id = 1; //unique id for the encumbrance
+    string token_id = 2; //the encumbered token
+    string encumbered_by = 3; //the party that holds the encumbrance
+    string status = 4; //the status of the encumbrance, active or released
+    string encumbered_on = 5; //when the token was encumbered
+    string released_on = 6; //when the encumbrance was released, if released
+    string requested_transaction_id = 7; //the transaction that requested the encumbrance, if any
+}
+
+//When a token is split, each resulting token records its parent so the lineage of every part can be traced back to the original token.
+message TokenSplitPair
+{
+    string token_id = 1; //the token created by the split
+    string parent_id = 2; //the token that was split
+}
+
+//Records a detected overlap between a claim and a credit already issued, to prevent double issuance.
+message TokenIssuanceOverlap
+{
+    string id = 1; //unique id for the overlap record
+    string claim_id = 2; //the claim that overlaps
+    string target_token_id = 3; //the previously issued token that it overlaps with
+    string target_claim_id = 4; //the claim that the previously issued token was issued for
+    string duration_overlap = 5; //the amount of the claim period that overlaps, use a string or decimal
+    TokenIssuanceOverlapCriterion criterion = 6; //the criteria used to determine the overlap
+}
+
+//The properties that must match, in addition to the AIM and period overlap, for two credits to be considered overlapping.
+message TokenIssuanceOverlapCriterion
+{
+    bool map_benefit_type = 1; //the AIM benefit type must match
+    bool map_country_or_region = 2; //the country or region must match
+    bool map_durability = 3; //the durability must match
+    bool map_duration = 4; //the duration must match
+    bool map_method = 5; //the method must match
+    bool map_storage_type = 6; //the storage type must match
+}
+
+/*
+Project Modules are used to represent the Activity Impact Modules associated with a Origination Process Agreement that are grouped together in order to combine claims from multiple project, potentially from different organizations, into a single claim.
+A carbon credit may require several different modules and claims to be combined to create a single credit, the AIMs would be grouped together in an OriginationProcessAgreement, even accross different organizations.
+
+For example, Carbon Capture and Storage (CCS) may require a project developer to capture CO2 from a plant, then hand it off to a different organization to transport the CO2 to a storage facility,
+ then a third organization to store the CO2.  Each of these organizations would have their own AIM and claim, but only one credit will be issued for the combined claims. 
+ Claims made under multi-module OPAs have their claims grouped, both impact and processed claims, so that the claims can be processed and issued against together.
+*/
+message ProjectModule{
+    string aim_id = 1; //the id of the activity impact module that the project module is associated with
+    string description = 2; //description of the project module, i.e., the Capture Module, Transport Module, Storage Module, etc.
+    //ExtensionSetModule is the id of the extension set module that the project module is associated with. It is not limited to the module, but can also use extension in the parent ExtensionSet.
+    string extension_set_module_id = 3; //the id of the extension set module that the project module is associated with
+    string vvb_id = 4; //the id of the VVB that is associated with the project module
+    string verification_platform_id = 5; //the id of the verification platform that is associated with the project module
+    string supplier_id = 6; //the id of the supplier organization that submits the impact claims and checkpoints for the project module
+    string aio_id = 7; //the id of the accountable impact organization that the project module's activity impact module belongs to
+}
+
+
+//Define the required properties that a Origination Process Agreement between a activity impact module, Verifier and Issuing Registry should have.
+message OriginationProcessAgreement{
+    string id = 1; //unique identifier
+    string name = 2; //name of the agreement
+    string description = 3; //description of the agreement
+    message Signatory{
+        string id = 1; //unique identifier
+        string name = 2; //name of the signatory
+        string description = 3; //description of the signatory
+        enum SignatoryRole{
+            ISSUING_REGISTRY = 0;
+            VALIDATION_AND_VERIFICATION_BODY = 1;
+            PROJECT_OWNER = 2;
+            VERIFICATION_PLATFORM = 3;
+            ACCOUNTABLE_IMPACT_ORGANIZATION = 4;
+            PROJECT_DEVELOPER = 5;
+            PROJECT_SPONSOR = 6;
+        }
+        SignatoryRole signatory_role = 4; //role of the signatory
+        common.DigitalSignature signature = 5; //digital signature of the signatory
+        string vvb_id_for_aim = 6; //optional: id of the VVB/verifier associated with the AIM, needed when an AIM group has multiple VVBs for different AIMs
+    }
+    string primary_project_module_id = 4; //the id of the primary project module that is associated with the agreement, typically the module that is the source of the claim, but not necessarily, for example, in a multi-module agreement, the primary module may be the one that has the most significant impact or is the most complex and requires the most oversight.
+    repeated ProjectModule project_modules = 5; //list of project modules that are associated with the agreement, if there are multiple modules involved then Claim Groups must be used for Impact Claims.
+    repeated Signatory signatories = 6; //list of signatories to the agreement, by id
+    message QualityStandard{
+        string name = 1; //name of the standard
+        string description = 2; //description of the standard
+        common.Standard standard = 3; //accredited standard that is used to verify the project
+        repeated common.MethodologyAndTool methodology_and_tools = 4; //list of methodologies and tools that are used to verify the project
+        string version = 5; //version of the standard
+        repeated common.CoBenefit co_benefits = 6; //list of co-benefits that are captured by the standard
+        common.VerifiedLink standard_link = 7; //url to the standard
+    }
+    message MrvRequirements{
+        common.MeasurementSpecification measurement_specification = 1; //measurement specification that is used to verify the project
+        common.VerifiedLink specification_link = 2; //url to the measurement specification
+        message PrecisionMix{
+            int32 low = 1; //percentage of estimated or factored precision, 10 = 10%
+            int32 medium = 2; //percentage of indirect high quality precision, 20 = 20%
+            int32 high = 3; //percentage of direct highly accurate measurements, typically from sensors, 50 = 50%
+        }
+        PrecisionMix precision = 3; //mix  precision by percentage of the measurement specification, the sum of all the mixes must be 100 for 100%.
+        enum ClaimPeriod{
+            DAILY = 0; //daily claims
+            WEEKLY = 1; //weekly claims
+            MONTHLY = 2; //monthly claims
+            QUARTERLY = 3; //quarterly claims
+            SEMIANNUAL = 4; //semiannual claims
+            ANNUAL = 5; //annual claims
+            BIENNIAL = 6; //biennial claims
+        }
+        ClaimPeriod claim_period = 4; //period of claims
+        string extension_set_id = 5; //the MRV extension set used in the agreement
+        dmrv.ExtensionSet extension_set = 6; //optional for object navigation - the MRV extension set used in the agreement
+    }
+    QualityStandard quality_standard = 7; //standard that is used to verify the project
+    MrvRequirements mrv_requirements = 8; //measurement, reporting and verification requirements
+    common.Date agreement_date = 9; //start date of the agreement
+    string estimated_annual_credits = 10; //estimated annual credits that will be issued under the agreement
+    message Audits{
+        common.Date last_audit_date = 2; //date of the last audit
+        repeated common.VerifiedLink audit_reports = 3; //list of audit reports
+    }
+    common.AuditSchedule audit_schedule = 11; //schedule of audits
+    Audits audits = 12; //list of audits that have been performed under the agreement
+    repeated dmrv.EntityExtension extensions = 13; //list of MRV extensions for the agreement
+    ActivityImpactModule activity_impact_module = 14; //optional, for object navigation, the activity impact module that is being verified
+    repeated ProcessedClaim processed_claims = 15; //optional, for object navigation, the processed claims that have been processed under the agreement
+    ApprovalStatus status = 16; //approval status of the agreement
+    enum OpaType{
+        DIRECT_ISSUING_REGISTRY = 0; //the agreement is directly with the issuing registry
+        REGISTRY_AGENT = 1; //the agreement is with a registry agent acting for the issuing registry
+    }
+    OpaType type = 17; //whether the agreement is with the issuing registry directly or through a registry agent
+    string issuing_registry_id = 18; //the id of the issuing registry, set for DIRECT_ISSUING_REGISTRY agreements
+    string registry_agent_id = 19; //the id of the registry agent, set for REGISTRY_AGENT agreements
+    string supported_registry_name = 20; //the name of the supported issuing registry that credits are issued under
+    string owner_id = 21; //the id of the organization that owns the agreement
+    repeated common.CreditType allowed_asset_types = 22; //the credit types that can be issued under the agreement
+}
+
+

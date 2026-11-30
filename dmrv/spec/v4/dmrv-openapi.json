@@ -352,6 +352,21 @@
               "$ref": "#/components/schemas/EntityExtension"
             },
             "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/AccountableImpactOrganizationStatus"
+          },
+          "firstYearIssuance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "projectScale": {
+            "$ref": "#/components/schemas/ProjectScale"
+          },
+          "country": {
+            "$ref": "#/components/schemas/Country"
           }
         },
         "additionalProperties": false
@@ -370,9 +385,6 @@
               "null",
               "string"
             ]
-          },
-          "isGrouped": {
-            "type": "boolean"
           },
           "name": {
             "type": [
@@ -475,16 +487,6 @@
             },
             "readOnly": true
           },
-          "validations": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Validation"
-            },
-            "readOnly": true
-          },
           "attestations": {
             "type": [
               "null",
@@ -507,6 +509,33 @@
           },
           "accountableImpactOrganization": {
             "$ref": "#/components/schemas/AccountableImpactOrganization"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalStatus"
+          },
+          "overlapsCheckedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "overlapsCheckedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "overlapsTolerance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "overlapsToleranceUnit": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -643,7 +672,8 @@
           "Biennial",
           "Triennial",
           "Quadrennial",
-          "Quinquennial"
+          "Quinquennial",
+          "Other"
         ],
         "type": "string"
       },
@@ -757,6 +787,27 @@
           },
           "processedClaim": {
             "$ref": "#/components/schemas/ProcessedClaim"
+          },
+          "claimGroupId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endUserDetails": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lineageProof": {
+            "$ref": "#/components/schemas/TokenLineageProof"
           }
         },
         "additionalProperties": false
@@ -790,22 +841,6 @@
             ]
           },
           "description": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "claimSourceIds": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "readOnly": true
-          },
-          "projectDeveloperId": {
             "type": [
               "null",
               "string"
@@ -865,6 +900,21 @@
               "$ref": "#/components/schemas/DataPackage"
             },
             "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckpointStatus"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/CheckpointCadence"
+          },
+          "checkpointTemplateId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verifiedLink": {
+            "$ref": "#/components/schemas/VerifiedLink"
           }
         },
         "additionalProperties": false
@@ -884,19 +934,6 @@
               "string"
             ]
           },
-          "processedData": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/DataPackage"
-            },
-            "readOnly": true
-          },
-          "dateRange": {
-            "$ref": "#/components/schemas/DateRange"
-          },
           "efBefore": {
             "type": [
               "null",
@@ -910,7 +947,7 @@
             ]
           },
           "status": {
-            "$ref": "#/components/schemas/CheckpointResultStatus"
+            "$ref": "#/components/schemas/CheckpointStatus"
           },
           "comment": {
             "type": [
@@ -947,20 +984,15 @@
               "$ref": "#/components/schemas/DataPackage"
             },
             "readOnly": true
+          },
+          "processedClaimId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
-      },
-      "CheckpointResultStatus": {
-        "enum": [
-          "Pending",
-          "InProgress",
-          "ExceptionProcess",
-          "Verified",
-          "Rejected",
-          "NotAccessed"
-        ],
-        "type": "string"
       },
       "CheckpointResultVariable": {
         "type": "object",
@@ -984,7 +1016,7 @@
             ]
           },
           "status": {
-            "$ref": "#/components/schemas/CheckpointResultStatus"
+            "$ref": "#/components/schemas/CheckpointResultVariableStatus"
           },
           "comments": {
             "type": [
@@ -1077,6 +1109,12 @@
               "$ref": "#/components/schemas/VariableTemplate"
             },
             "readOnly": true
+          },
+          "authenticatedClaimSourceAccountId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -1192,6 +1230,16 @@
               "$ref": "#/components/schemas/CoBenefit"
             },
             "readOnly": true
+          },
+          "durabilityInYears": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paLetterOfApprovalId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -1541,10 +1589,11 @@
       },
       "CreditStatus": {
         "enum": [
+          "Draft",
           "Active",
-          "Inactive",
-          "Revoked",
-          "Retired"
+          "Rejected",
+          "Retired",
+          "Expired"
         ],
         "type": "string"
       },
@@ -1710,25 +1759,9 @@
           },
           "reversalRisk": {
             "$ref": "#/components/schemas/ReversalRisk"
-          },
-          "insuranceType": {
-            "$ref": "#/components/schemas/DurabilityInsuranceType"
-          },
-          "insurancePolicyOwner": {
-            "$ref": "#/components/schemas/InsurancePolicyOwner"
-          },
-          "insurancePolicyLink": {
-            "$ref": "#/components/schemas/VerifiedLink"
           }
         },
         "additionalProperties": false
-      },
-      "DurabilityInsuranceType": {
-        "enum": [
-          "BufferPool",
-          "Refund"
-        ],
-        "type": "string"
       },
       "EntityExtension": {
         "type": "object",
@@ -1778,7 +1811,7 @@
               "string"
             ]
           },
-          "extensionSetModuleId": {
+          "extensionSetId": {
             "type": [
               "null",
               "string"
@@ -2107,6 +2140,18 @@
               "$ref": "#/components/schemas/VariableTemplate"
             },
             "readOnly": true
+          },
+          "module": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "extensionSetModuleId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -2261,18 +2306,42 @@
           },
           "activityImpactModule": {
             "$ref": "#/components/schemas/ActivityImpactModule"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClaimStatus"
+          },
+          "verifierId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "overlapsCheckedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "overlapsCheckedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opaId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "impactClaimTemplateId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
-      },
-      "InsurancePolicyOwner": {
-        "enum": [
-          "AccountableImpactOrg",
-          "IssuingRegistry",
-          "Retirer",
-          "Custodian"
-        ],
-        "type": "string"
       },
       "Manifest": {
         "type": "object",
@@ -2378,7 +2447,7 @@
               "string"
             ]
           },
-          "extensionSetModuleId": {
+          "extensionSetId": {
             "type": [
               "null",
               "string"
@@ -2408,14 +2477,23 @@
               "string"
             ]
           },
-          "extensionContext": {
-            "$ref": "#/components/schemas/ExtensionContext"
-          },
           "requestDefinition": {
             "$ref": "#/components/schemas/AnyData"
           },
           "responseDefinition": {
             "$ref": "#/components/schemas/AnyData"
+          },
+          "requestMessageDefinitionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "responseMessageDefinitionId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -2947,6 +3025,46 @@
               "$ref": "#/components/schemas/ProcessedClaim"
             },
             "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/OpaType"
+          },
+          "issuingRegistryId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "registryAgentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supportedRegistryName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownerId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "allowedAssetTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreditType"
+            },
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -3080,6 +3198,15 @@
           },
           "asset": {
             "$ref": "#/components/schemas/Any"
+          },
+          "ownerId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProcessedClaimStatus"
           }
         },
         "additionalProperties": false
@@ -3099,12 +3226,6 @@
               "string"
             ]
           },
-          "extensionSetId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "extensionSetModuleId": {
             "type": [
               "null",
@@ -3118,6 +3239,18 @@
             ]
           },
           "verificationPlatformId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "supplierId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aioId": {
             "type": [
               "null",
               "string"
@@ -3152,12 +3285,12 @@
       },
       "ProjectType": {
         "enum": [
-          "AdvancedRefriderants",
+          "AdvancedRefrigerants",
           "AfforestationReforestation",
           "AluminumSmeltersEmissionReductions",
           "AvoidedForestConversion",
           "AvoidedGrasslandConversion",
-          "Bycycles",
+          "Bicycles",
           "Biodigesters",
           "Biomass",
           "BrickManufacturingEmissionReductions",
@@ -3193,8 +3326,8 @@
           "MethaneRecoveryInWastewater",
           "MineMethaneCapture",
           "Mineralization",
-          "N20DestructionInAdipicAcidProduction",
-          "N20DestructionInNitricAcidProduction",
+          "N2ODestructionInAdipicAcidProduction",
+          "N2ODestructionInNitricAcidProduction",
           "NaturalGasElectricityGeneration",
           "NitrogenManagement",
           "OilRecycling",
@@ -3228,7 +3361,12 @@
           "CarbonatedMaterials",
           "CarbonCaptureInGeologicalStorage",
           "EnhancedRockWeathering",
-          "TerrestrialStorageOfBiomass"
+          "TerrestrialStorageOfBiomass",
+          "BiomassCentralized",
+          "BiomassDecentralized",
+          "CookstovesPlus",
+          "DistrictHeating",
+          "SolarCookers"
         ],
         "type": "string"
       },
@@ -3417,6 +3555,27 @@
           },
           "processedClaim": {
             "$ref": "#/components/schemas/ProcessedClaim"
+          },
+          "claimGroupId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endUserDetails": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lineageProof": {
+            "$ref": "#/components/schemas/TokenLineageProof"
           }
         },
         "additionalProperties": false
@@ -3528,9 +3687,9 @@
       },
       "ReversalRisk": {
         "enum": [
-          "Zero",
           "Low",
-          "Material"
+          "Medium",
+          "High"
         ],
         "type": "string"
       },
@@ -3736,84 +3895,6 @@
         ],
         "type": "string"
       },
-      "Validation": {
-        "type": "object",
-        "properties": {
-          "requestDate": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "validationDate": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "validatingPartyId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "validationMethod": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "validationExpirationDate": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "validationSteps": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ValidationStep"
-            },
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ValidationStep": {
-        "type": "object",
-        "properties": {
-          "validationStepName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "validationStepDescription": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "validationStepStatus": {
-            "$ref": "#/components/schemas/ValidationStepStatus"
-          },
-          "validationStepDocumentLink": {
-            "$ref": "#/components/schemas/VerifiedLink"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ValidationStepStatus": {
-        "enum": [
-          "NotStarted",
-          "InProgress",
-          "Completed"
-        ],
-        "type": "string"
-      },
       "Variable": {
         "type": "object",
         "properties": {
@@ -3915,6 +3996,12 @@
           },
           "isCommerciallySensitive": {
             "type": "boolean"
+          },
+          "suggestedUnit": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -3948,6 +4035,661 @@
           },
           "hashAlgorithm": {
             "$ref": "#/components/schemas/HashAlgorithm"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CheckpointStatus": {
+        "enum": [
+          "Pending",
+          "InProgress",
+          "Deferred",
+          "ExceptionProcess",
+          "Verified",
+          "Rejected",
+          "NotAssessed"
+        ],
+        "type": "string"
+      },
+      "CheckpointResultVariableStatus": {
+        "enum": [
+          "Pending",
+          "InProgress",
+          "ExceptionProcess",
+          "Verified",
+          "Rejected",
+          "NotAssessed"
+        ],
+        "type": "string"
+      },
+      "ClaimStatus": {
+        "enum": [
+          "Draft",
+          "VerificationInProgress",
+          "VerificationResumed",
+          "Verified",
+          "Rejected",
+          "ReturnedForEdits",
+          "Resubmitted",
+          "Completed",
+          "Abandoned"
+        ],
+        "type": "string"
+      },
+      "ProcessedClaimStatus": {
+        "enum": [
+          "Draft",
+          "CreditRequested",
+          "CreditIssued",
+          "CreditRequestRejected",
+          "CreditRequestReturnedForEdits",
+          "CreditRequestWithdrawn",
+          "CreditRequestResubmitted"
+        ],
+        "type": "string"
+      },
+      "ClaimGroupStatus": {
+        "enum": [
+          "Draft",
+          "CreditRequested",
+          "CreditIssued",
+          "CreditRequestRejected",
+          "CreditRequestReturnedForEdits",
+          "CreditRequestWithdrawn",
+          "CreditRequestResubmitted"
+        ],
+        "type": "string"
+      },
+      "DefermentStatus": {
+        "enum": [
+          "Pending",
+          "Assigned",
+          "Abandoned",
+          "Reverted"
+        ],
+        "type": "string"
+      },
+      "ApprovalStatus": {
+        "enum": [
+          "Draft",
+          "Submitted",
+          "Approved",
+          "Rejected",
+          "ReturnedForEdits",
+          "Resubmitted"
+        ],
+        "type": "string"
+      },
+      "AccountableImpactOrganizationStatus": {
+        "enum": [
+          "Created",
+          "Active"
+        ],
+        "type": "string"
+      },
+      "OpaType": {
+        "enum": [
+          "DirectIssuingRegistry",
+          "RegistryAgent"
+        ],
+        "type": "string"
+      },
+      "CreditType": {
+        "enum": [
+          "Cdr",
+          "Rec",
+          "Eac",
+          "Lciea"
+        ],
+        "type": "string"
+      },
+      "MessageSubject": {
+        "enum": [
+          "ActivityImpactModule",
+          "OriginationProcessAgreement",
+          "ImpactClaim",
+          "ImpactClaimFormula",
+          "ImpactClaimFormulaVariable",
+          "Checkpoint",
+          "CheckpointVariable",
+          "ProcessedClaim",
+          "ProcessedClaimFormula",
+          "ProcessedClaimFormulaVariable",
+          "CheckpointResult",
+          "CheckpointResultVariable",
+          "ExtensionSet",
+          "ExtensionSetModule",
+          "Credit"
+        ],
+        "type": "string"
+      },
+      "CheckpointCadence": {
+        "enum": [
+          "Hourly",
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Quarterly",
+          "Annually",
+          "NotSpecified"
+        ],
+        "type": "string"
+      },
+      "ClaimGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opaId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "extensions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/EntityExtension"
+            },
+            "readOnly": true
+          },
+          "impactClaims": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ImpactClaim"
+            },
+            "readOnly": true
+          },
+          "processedClaims": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProcessedClaim"
+            },
+            "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClaimGroupStatus"
+          },
+          "claimPeriod": {
+            "$ref": "#/components/schemas/ClaimPeriod"
+          },
+          "periodStartDate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "periodEndDate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "proposedAsset": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "proposedEnvironmentalAttribute": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CheckpointDeferment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkpointId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originationProcessAgreementId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originalImpactClaimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originalProcessedClaimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deferToNextPeriod": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DefermentStatus"
+          },
+          "newImpactClaimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newProcessedClaimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assignedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assignedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "abandonedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "abandonedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "revertedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "revertedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "MessageDefinition": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataSchemaOrType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definition": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "TokenLineageProof": {
+        "type": "object",
+        "properties": {
+          "tokenId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opaId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lineageHash": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hashAlgorithm": {
+            "$ref": "#/components/schemas/HashAlgorithm"
+          },
+          "lineageDocumentUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signature": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redactedLineageHash": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redactedHashAlgorithm": {
+            "$ref": "#/components/schemas/HashAlgorithm"
+          },
+          "redactedLineageDocumentUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "redactedSignature": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signingKeyId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "TokenEncumbrance": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tokenId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "encumberedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "encumberedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "releasedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestedTransactionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "TokenSplitPair": {
+        "type": "object",
+        "properties": {
+          "tokenId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "TokenIssuanceOverlapCriterion": {
+        "type": "object",
+        "properties": {
+          "mapBenefitType": {
+            "type": "boolean"
+          },
+          "mapCountryOrRegion": {
+            "type": "boolean"
+          },
+          "mapDurability": {
+            "type": "boolean"
+          },
+          "mapDuration": {
+            "type": "boolean"
+          },
+          "mapMethod": {
+            "type": "boolean"
+          },
+          "mapStorageType": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TokenIssuanceOverlap": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "claimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetTokenId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetClaimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "durationOverlap": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "criterion": {
+            "$ref": "#/components/schemas/TokenIssuanceOverlapCriterion"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EnvironmentalAttributeToken": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "creditType": {
+            "$ref": "#/components/schemas/CreditType"
+          },
+          "quantity": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantityUnit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "emissionRate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "emissionRateUnit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scopeClaimType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "templateId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/DateRange"
+          },
+          "generationFuelType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ccsStorageMethod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownerId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CreditStatus"
+          },
+          "processedClaimId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "claimGroupId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "issuerId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lineageProof": {
+            "$ref": "#/components/schemas/TokenLineageProof"
           }
         },
         "additionalProperties": false
